@@ -1,0 +1,15 @@
+{
+  "version": "1.0-draft",
+  "concurrency": 10,
+  "per_host": 1,
+  "host_delay_seconds": 1,
+  "connect_timeout": 10,
+  "read_timeout": 20,
+  "max_redirects": 5,
+  "max_bytes": 5000000,
+  "max_retries": 2,
+  "quick_ttl_days": 7,
+  "content_ttl_days": 30,
+  "max_backoff_seconds": 60,
+  "deep_enabled": false
+}

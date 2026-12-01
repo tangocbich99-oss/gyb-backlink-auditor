@@ -1,0 +1,18 @@
+{
+  "version": "1.0-draft",
+  "weights": {
+    "authority": 0.2,
+    "relevance": 0.25,
+    "context": 0.2,
+    "content": 0.15,
+    "naturalness": 0.1,
+    "technical": 0.1
+  },
+  "thresholds": {
+    "high": 80,
+    "potential": 60,
+    "normal": 40
+  },
+  "require_all": true,
+  "production_enabled": false
+}

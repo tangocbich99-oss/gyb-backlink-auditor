@@ -1,0 +1,227 @@
+{
+  "version": "1.0-draft",
+  "production_enabled": false,
+  "note": "Catalog, not execution order; resolve precedence and non-action routing codes before activation",
+  "priority_groups": [
+    "validation",
+    "protection_conflict",
+    "auto_spam",
+    "risk",
+    "required_evidence",
+    "recovery",
+    "quality",
+    "fallback"
+  ],
+  "rules": [
+    {
+      "id": "MD01",
+      "condition": "invalid source",
+      "action_or_route": "EXCLUDE"
+    },
+    {
+      "id": "MD02",
+      "condition": "self link",
+      "action_or_route": "EXCLUDE"
+    },
+    {
+      "id": "MD03",
+      "condition": "duplicate processing",
+      "action_or_route": "EXCLUDE"
+    },
+    {
+      "id": "MD04",
+      "condition": "whitelist no new risk",
+      "action_or_route": "KEEP"
+    },
+    {
+      "id": "MD05",
+      "condition": "protected active",
+      "action_or_route": "PROTECT"
+    },
+    {
+      "id": "MD06",
+      "condition": "protected lost/missing",
+      "action_or_route": "ADDITIONAL_ASSESSMENT"
+    },
+    {
+      "id": "MD07",
+      "condition": "protected new spam",
+      "action_or_route": "MANUAL_REVIEW"
+    },
+    {
+      "id": "MD08",
+      "condition": "valid override no new conflict",
+      "action_or_route": "APPLY_OVERRIDE"
+    },
+    {
+      "id": "MD09",
+      "condition": "auto spam not protected",
+      "action_or_route": "AUTO_DISAVOW"
+    },
+    {
+      "id": "MD10",
+      "condition": "auto spam protected",
+      "action_or_route": "MANUAL_REVIEW"
+    },
+    {
+      "id": "MD11",
+      "condition": "confirmed spam",
+      "action_or_route": "DISAVOW_REVIEW"
+    },
+    {
+      "id": "MD12",
+      "condition": "high risk high value",
+      "action_or_route": "MANUAL_REVIEW"
+    },
+    {
+      "id": "MD13",
+      "condition": "high risk low value",
+      "action_or_route": "DISAVOW_REVIEW"
+    },
+    {
+      "id": "MD14",
+      "condition": "suspected insufficient evidence",
+      "action_or_route": "ADDITIONAL_ASSESSMENT"
+    },
+    {
+      "id": "MD15",
+      "condition": "suspected budget exhausted",
+      "action_or_route": "PENDING"
+    },
+    {
+      "id": "MD16",
+      "condition": "low AS alone",
+      "action_or_route": "NO_DISAVOW"
+    },
+    {
+      "id": "MD17",
+      "condition": "high value active low risk",
+      "action_or_route": "PROTECT"
+    },
+    {
+      "id": "MD18",
+      "condition": "high score insufficient evidence",
+      "action_or_route": "ADDITIONAL_ASSESSMENT"
+    },
+    {
+      "id": "MD19",
+      "condition": "potential value priority",
+      "action_or_route": "ADDITIONAL_ASSESSMENT"
+    },
+    {
+      "id": "MD20",
+      "condition": "normal no new risk",
+      "action_or_route": "KEEP"
+    },
+    {
+      "id": "MD21",
+      "condition": "low value no new risk",
+      "action_or_route": "IGNORE"
+    },
+    {
+      "id": "MD22",
+      "condition": "unknown value signal",
+      "action_or_route": "ADDITIONAL_ASSESSMENT"
+    },
+    {
+      "id": "MD23",
+      "condition": "unknown no priority",
+      "action_or_route": "MONITOR"
+    },
+    {
+      "id": "MD24",
+      "condition": "quality conflict",
+      "action_or_route": "MANUAL_REVIEW"
+    },
+    {
+      "id": "MD25",
+      "condition": "high value verified removed recoverable",
+      "action_or_route": "RECOVER_OUTREACH"
+    },
+    {
+      "id": "MD26",
+      "condition": "high value target broken",
+      "action_or_route": "RECOVER_TECHNICAL"
+    },
+    {
+      "id": "MD27",
+      "condition": "high value redirect error",
+      "action_or_route": "RECOVER_TECHNICAL"
+    },
+    {
+      "id": "MD28",
+      "condition": "potential lost reported",
+      "action_or_route": "ADDITIONAL_ASSESSMENT"
+    },
+    {
+      "id": "MD29",
+      "condition": "high value lost reported live found",
+      "action_or_route": "PROTECT"
+    },
+    {
+      "id": "MD30",
+      "condition": "high value source missing",
+      "action_or_route": "ASSESS_REPLACEMENT"
+    },
+    {
+      "id": "MD31",
+      "condition": "normal lost",
+      "action_or_route": "MONITOR"
+    },
+    {
+      "id": "MD32",
+      "condition": "low value lost",
+      "action_or_route": "IGNORE"
+    },
+    {
+      "id": "MD33",
+      "condition": "auto spam lost",
+      "action_or_route": "AUTO_DISAVOW"
+    },
+    {
+      "id": "MD34",
+      "condition": "high value rel changed",
+      "action_or_route": "ADDITIONAL_ASSESSMENT"
+    },
+    {
+      "id": "MD35",
+      "condition": "403",
+      "action_or_route": "MANUAL_REVIEW_OR_PENDING"
+    },
+    {
+      "id": "MD36",
+      "condition": "timeout/429/5xx",
+      "action_or_route": "PENDING_RETRY"
+    },
+    {
+      "id": "MD37",
+      "condition": "invalid AI",
+      "action_or_route": "RETRY_THEN_PENDING"
+    },
+    {
+      "id": "MD38",
+      "condition": "AI budget exhausted",
+      "action_or_route": "PENDING"
+    },
+    {
+      "id": "MD39",
+      "condition": "crawl budget exhausted",
+      "action_or_route": "PENDING"
+    },
+    {
+      "id": "MD40",
+      "condition": "expired required evidence",
+      "action_or_route": "ADDITIONAL_ASSESSMENT"
+    },
+    {
+      "id": "MD41",
+      "condition": "conflicting evidence",
+      "action_or_route": "MANUAL_REVIEW"
+    },
+    {
+      "id": "MD42",
+      "condition": "fallback",
+      "action_or_route": "MONITOR"
+    }
+  ]
+}

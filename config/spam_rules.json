@@ -1,0 +1,63 @@
+{
+  "version": "1.0-draft",
+  "production_enabled": false,
+  "protection_required": true,
+  "missing_required": "NO_MATCH",
+  "action": "AUTO_DISAVOW",
+  "scope": "URL",
+  "crawl": false,
+  "ai": false,
+  "rules": [
+    {
+      "id": "SP01",
+      "page_as_max": 5,
+      "requires": [
+        "explicit_spam_advertising",
+        "contact_or_offer"
+      ]
+    },
+    {
+      "id": "SP02",
+      "page_as_max": 5,
+      "domain_as_max": 10,
+      "min_urls": 50,
+      "min_domains": 5,
+      "group": "normalized_anchor",
+      "requires": [
+        "explicit_spam_anchor"
+      ]
+    },
+    {
+      "id": "SP03",
+      "page_as_max": 5,
+      "min_urls": 20,
+      "group": "spam_signature_contact_or_distinctive_message"
+    },
+    {
+      "id": "SP04",
+      "page_as_max": 5,
+      "min_external": 1000,
+      "min_ratio": 10,
+      "requires": [
+        "explicit_spam_anchor_or_title"
+      ]
+    },
+    {
+      "id": "SP05",
+      "page_as_max": 5,
+      "min_urls": 30,
+      "group": "domain_url_pattern_anchor_or_signature",
+      "requires": [
+        "explicit_spam_advertising"
+      ]
+    },
+    {
+      "id": "SP06",
+      "page_as_max": 5,
+      "domain_as_max": 10,
+      "min_urls": 50,
+      "min_domains": 10,
+      "group": "spam_signature"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "version": "1.0-draft",
+  "weights": {
+    "quality": 0.4,
+    "business": 0.3,
+    "recoverability": 0.2,
+    "recency": 0.1
+  },
+  "thresholds": {
+    "P1": 80,
+    "P2": 60,
+    "P3": 40
+  },
+  "rubrics": null,
+  "production_enabled": false
+}

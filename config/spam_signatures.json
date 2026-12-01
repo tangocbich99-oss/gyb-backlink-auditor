@@ -1,0 +1,46 @@
+{
+  "version": "1.0-draft",
+  "signatures": [
+    {
+      "id": "SIG001",
+      "pattern": "black hat seo backlinks"
+    },
+    {
+      "id": "SIG002",
+      "pattern": "premium pbn network"
+    },
+    {
+      "id": "SIG003",
+      "pattern": "mass backlinking"
+    },
+    {
+      "id": "SIG004",
+      "pattern": "buy backlinks online"
+    },
+    {
+      "id": "SIG005",
+      "pattern": "black seo links"
+    },
+    {
+      "id": "SIG006",
+      "pattern": "best seo links"
+    },
+    {
+      "id": "SIG007",
+      "pattern": "@seo7878"
+    },
+    {
+      "id": "SIG008",
+      "pattern": "@seo_anomaly"
+    },
+    {
+      "id": "SIG009",
+      "pattern": "@seo_linkk"
+    },
+    {
+      "id": "SIG010",
+      "pattern": "@bhs_links"
+    }
+  ],
+  "standalone_match_sufficient": false
+}

@@ -1,0 +1,6 @@
+{
+  "version": "1.0-draft",
+  "production_enabled": false,
+  "screening_predicates": null,
+  "missing": "UNKNOWN"
+}

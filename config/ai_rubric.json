@@ -1,0 +1,20 @@
+{
+  "version": "1.0-draft",
+  "provider": null,
+  "relevance": {
+    "100": "direct product",
+    "75": "industry",
+    "50": "indirect",
+    "25": "weak",
+    "0": "unrelated"
+  },
+  "context": {
+    "100": "directly useful",
+    "75": "natural useful",
+    "50": "neutral",
+    "25": "weak",
+    "0": "inappropriate"
+  },
+  "other_criteria": null,
+  "production_enabled": false
+}

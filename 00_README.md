@@ -1,0 +1,2 @@
+# GYB Backlink Auditor V1.0
+Bộ bàn giao thiết kế, chưa phải ứng dụng. Đọc 01 trước, sau đó toàn bộ tài liệu và config. Dữ liệu sample_data là export thật; không gửi ra AI nếu chưa được phép. Các ngưỡng là đề xuất, chưa được kiểm định độc lập. Các mục BLOCKED trong 12 không được tự suy diễn. Config là đặc tả khai báo, chưa phải engine thực thi. Chỉ chạy benchmark/draft trước khi kích hoạt production.
