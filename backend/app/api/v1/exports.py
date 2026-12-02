@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -17,6 +17,7 @@ from app.exports.exporter import (
     generate_master_xlsx,
     generate_recovery_xlsx,
 )
+from app.integrations.r2_storage import StorageService
 from app.models.decision import ExportRecord
 from app.models.project import Project
 
@@ -70,10 +71,17 @@ def list_exports(
 
 
 @router.get("/{export_id}/download")
-def download_export(export_id: str, db: Session = Depends(get_db)) -> FileResponse:
+def download_export(export_id: str, db: Session = Depends(get_db)) -> Response:
     rec = db.scalar(select(ExportRecord).where(ExportRecord.id == export_id))
     if rec is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Export not found")
+
+    if rec.file_path.startswith("r2://"):
+        storage = StorageService()
+        filename = rec.file_path.rsplit("/", 1)[-1]
+        presigned_url = storage.generate_presigned_get_url(rec.file_path, filename=filename)
+        return RedirectResponse(url=presigned_url, status_code=status.HTTP_307_TEMPORARY_REDIRECT)
+
     path = Path(rec.file_path)
     if not path.exists():
         # On stateless serverless (Vercel /tmp), regenerate file from PostgreSQL on demand
@@ -88,5 +96,12 @@ def download_export(export_id: str, db: Session = Depends(get_db)) -> FileRespon
             regen = generate_recovery_xlsx(db, project)
         else:
             regen = generate_config_json(db, project)
+        if regen.file_path.startswith("r2://"):
+            storage = StorageService()
+            filename = regen.file_path.rsplit("/", 1)[-1]
+            return RedirectResponse(
+                url=storage.generate_presigned_get_url(regen.file_path, filename=filename),
+                status_code=status.HTTP_307_TEMPORARY_REDIRECT,
+            )
         path = Path(regen.file_path)
     return FileResponse(path=str(path), filename=path.name)

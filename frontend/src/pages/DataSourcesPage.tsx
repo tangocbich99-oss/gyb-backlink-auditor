@@ -48,6 +48,7 @@ export function DataSourcesPage() {
   const [queuedFiles, setQueuedFiles] = useState<QueuedFile[]>([]);
   const [imports, setImports] = useState<ImportRecordOut[]>([]);
   const [batchReport, setBatchReport] = useState<Record<string, unknown> | null>(null);
+  const [r2Enabled, setR2Enabled] = useState(false);
   const [busy, setBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -66,6 +67,7 @@ export function DataSourcesPage() {
 
   useEffect(() => {
     void loadImports();
+    void apiClient.getHealth().then((h) => setR2Enabled(Boolean(h.r2_enabled))).catch(() => {});
   }, [loadImports]);
 
   async function handleFilesSelected(fileList: FileList | null) {
@@ -177,11 +179,22 @@ export function DataSourcesPage() {
 
   return (
     <div className="space-y-6 max-w-5xl">
-      <div>
-        <h1 className="text-[24px] font-bold text-navy">Data Sources & Batch CSV Import</h1>
-        <p className="text-slate-600 mt-1">
-          Chọn cùng lúc tối đa 4 file SEMrush CSV ({selectedProject ? selectedProject.normalized_domain : "chọn project ở sidebar"}). Hệ thống tự nhận diện loại file theo header và confirm vào 1 Snapshot.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-[24px] font-bold text-navy">Data Sources & Batch CSV Import</h1>
+          <p className="text-slate-600 mt-1">
+            Chọn cùng lúc tối đa 4 file SEMrush CSV ({selectedProject ? selectedProject.normalized_domain : "chọn project ở sidebar"}). Hệ thống tự nhận diện loại file theo header và confirm vào 1 Snapshot.
+          </p>
+        </div>
+        <span
+          className={`px-3 py-1 rounded-full text-xs font-semibold border ${
+            r2Enabled
+              ? "bg-green-50 text-brandGreen border-brandGreen/20"
+              : "bg-slate-100 text-slate-700 border-borderSoft"
+          }`}
+        >
+          Storage: {r2Enabled ? "Cloudflare R2 Active" : "Local / Chunked Mode"}
+        </span>
       </div>
 
       {pendingValidatedCount > 0 && (

@@ -43,6 +43,7 @@ export interface HealthResponse {
   database_ok: boolean;
   configs_loaded: number;
   production_rules_enabled: boolean;
+  r2_enabled?: boolean;
 }
 
 export interface ImportRecordOut {

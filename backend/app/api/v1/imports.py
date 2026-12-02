@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.database import get_db
+from app.integrations.r2_storage import StorageService
 from app.models.base import new_uuid, utc_now
 from app.models.ingestion import ImportRecord, Snapshot
 from app.models.project import Project
@@ -18,6 +19,8 @@ from app.schemas.ingestion import (
     ImportConfirmIn,
     ImportConfirmOut,
     ImportOut,
+    R2PresignIn,
+    R2PresignOut,
     SnapshotOut,
 )
 from app.services.csv_importer import EXPECTED_HEADERS, confirm_import_file, validate_csv_file
@@ -50,6 +53,15 @@ async def upload_import(
     dest_path.write_bytes(content)
 
     report = validate_csv_file(dest_path, source_type)
+    storage = StorageService()
+    if storage.is_r2_active:
+        r2_uri = storage.upload_bytes(
+            key=f"imports/{project_id}/{import_id}.csv",
+            data=content,
+            content_type="text/csv",
+        )
+        report["r2_uri"] = r2_uri
+
     record = ImportRecord(
         id=import_id,
         project_id=project_id,
@@ -238,3 +250,82 @@ def ingest_csv_chunk(payload: ChunkIngestIn, db: Session = Depends(get_db)) -> d
         "is_final_chunk": payload.is_final_chunk,
         "chunk_report": report,
     }
+
+
+@router.post("/presign", response_model=R2PresignOut)
+def presign_r2_import(payload: R2PresignIn, db: Session = Depends(get_db)) -> R2PresignOut:
+    """Issue a Presigned PUT URL for direct browser-to-R2 upload (bypasses Vercel 4.5MB limit)."""
+    project = db.scalar(select(Project).where(Project.id == payload.project_id))
+    if project is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+    if payload.source_type not in EXPECTED_HEADERS:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Invalid source_type: {payload.source_type}")
+
+    storage = StorageService()
+    if not storage.is_r2_active:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cloudflare R2 is not configured")
+
+    import_id = new_uuid()
+    object_key = f"imports/{project.id}/{import_id}.csv"
+    upload_url = storage.generate_presigned_put_url(object_key, content_type=payload.content_type)
+
+    record = ImportRecord(
+        id=import_id,
+        project_id=project.id,
+        source_type=payload.source_type,
+        filename=payload.filename,
+        status="pending_r2_upload",
+        validation_report={"r2_uri": f"r2://{settings.r2_bucket_name}/{object_key}"},
+    )
+    db.add(record)
+    db.commit()
+    return R2PresignOut(import_id=import_id, object_key=object_key, upload_url=upload_url)
+
+
+@router.post("/{import_id}/confirm-r2", response_model=ImportConfirmOut)
+def confirm_r2_import(
+    import_id: str,
+    payload: ImportConfirmIn,
+    db: Session = Depends(get_db),
+) -> ImportConfirmOut:
+    """Download uploaded CSV from R2 to /tmp, validate, and confirm into Snapshot."""
+    record = db.scalar(select(ImportRecord).where(ImportRecord.id == import_id))
+    if record is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Import not found")
+    project = db.scalar(select(Project).where(Project.id == record.project_id))
+    if project is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+
+    r2_uri = (record.validation_report or {}).get("r2_uri")
+    if not r2_uri:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Missing r2_uri on import record")
+
+    storage = StorageService()
+    raw_bytes = storage.download_bytes(str(r2_uri))
+    tmp_path = _stored_import_path(record.project_id, record.id)
+    tmp_path.write_bytes(raw_bytes)
+    try:
+        report = validate_csv_file(tmp_path, record.source_type)
+        report["r2_uri"] = r2_uri
+        record.file_sha256 = report["file_sha256"]
+        record.row_count = report["row_count"]
+        record.validation_report = report
+        if not report["is_valid"]:
+            record.status = "invalid"
+            db.commit()
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Missing columns: {report['missing_columns']}")
+
+        snapshot, quality_report = confirm_import_file(
+            db=db,
+            project=project,
+            import_record=record,
+            file_path=tmp_path,
+            snapshot_id=payload.snapshot_id,
+            snapshot_label=payload.snapshot_label,
+            scope=payload.scope,
+        )
+    finally:
+        if tmp_path.exists():
+            tmp_path.unlink()
+
+    return ImportConfirmOut(import_record=record, snapshot=snapshot, data_quality_report=quality_report)

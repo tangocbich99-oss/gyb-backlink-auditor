@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.config_loader import load_all_configs
+from app.integrations.r2_storage import StorageService
 from app.models.assessment import SpamAssessment
 from app.models.base import new_uuid, utc_now
 from app.models.decision import (
@@ -76,6 +77,21 @@ def _export_dir(project_id: str) -> Path:
     base = settings.storage_dir / "exports" / project_id
     base.mkdir(parents=True, exist_ok=True)
     return base
+
+
+def _persist_export_artifact(project_id: str, local_path: Path, content_type: str) -> str:
+    """Upload export artifact to Cloudflare R2 when enabled; otherwise keep local path."""
+    storage = StorageService()
+    if storage.is_r2_active:
+        r2_uri = storage.upload_bytes(
+            key=f"exports/{project_id}/{local_path.name}",
+            data=local_path.read_bytes(),
+            content_type=content_type,
+        )
+        if local_path.exists():
+            local_path.unlink()
+        return r2_uri
+    return str(local_path)
 
 
 def generate_disavow_txt(
@@ -152,12 +168,13 @@ def generate_disavow_txt(
 
     out_path = _export_dir(project.id) / f"disavow_{new_uuid()[:8]}.txt"
     out_path.write_text("\n".join(all_lines) + "\n", encoding="utf-8")
+    stored_path = _persist_export_artifact(project.id, out_path, "text/plain; charset=utf-8")
 
     rec = ExportRecord(
         id=new_uuid(),
         project_id=project.id,
         export_type="disavow_txt",
-        file_path=str(out_path),
+        file_path=stored_path,
         status="completed",
         metadata_payload={
             "draft_additions_only": not existing_confirmed,
@@ -292,12 +309,17 @@ def generate_master_xlsx(db: Session, project: Project) -> ExportRecord:
 
     out_path = _export_dir(project.id) / f"Master_Backlink_Audit_Report_{new_uuid()[:8]}.xlsx"
     wb.save(out_path)
+    stored_path = _persist_export_artifact(
+        project.id,
+        out_path,
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
 
     rec = ExportRecord(
         id=new_uuid(),
         project_id=project.id,
         export_type="master_xlsx",
-        file_path=str(out_path),
+        file_path=stored_path,
         status="completed",
         metadata_payload={"sheets": MASTER_SHEETS, "decisions_count": len(decisions)},
     )
@@ -336,12 +358,17 @@ def generate_recovery_xlsx(db: Session, project: Project) -> ExportRecord:
     _style_worksheet(ws)
     out_path = _export_dir(project.id) / f"Backlink_Recovery_Report_{new_uuid()[:8]}.xlsx"
     wb.save(out_path)
+    stored_path = _persist_export_artifact(
+        project.id,
+        out_path,
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
 
     rec = ExportRecord(
         id=new_uuid(),
         project_id=project.id,
         export_type="recovery_xlsx",
-        file_path=str(out_path),
+        file_path=stored_path,
         status="completed",
         metadata_payload={"recovery_count": len(recoveries)},
     )
@@ -378,12 +405,13 @@ def generate_config_json(db: Session, project: Project) -> ExportRecord:
     }
     out_path = _export_dir(project.id) / f"Audit_Configuration_{new_uuid()[:8]}.json"
     out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    stored_path = _persist_export_artifact(project.id, out_path, "application/json; charset=utf-8")
 
     rec = ExportRecord(
         id=new_uuid(),
         project_id=project.id,
         export_type="config_json",
-        file_path=str(out_path),
+        file_path=stored_path,
         status="completed",
         metadata_payload={"configs_count": len(configs)},
     )

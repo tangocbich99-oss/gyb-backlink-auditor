@@ -68,3 +68,4 @@ class HealthOut(BaseModel):
     database_ok: bool
     configs_loaded: int
     production_rules_enabled: bool
+    r2_enabled: bool = False

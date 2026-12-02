@@ -27,11 +27,35 @@ class Settings(BaseSettings):
     config_dir: Path = DEFAULT_ROOT_DIR / "config"
     storage_dir: Path = Path("/tmp/gyb_storage") if IS_VERCEL else DEFAULT_ROOT_DIR / "storage"
 
+    # Cloudflare R2 Object Storage
+    r2_account_id: str = ""
+    r2_access_key_id: str = ""
+    r2_secret_access_key: str = ""
+    r2_bucket_name: str = ""
+    r2_endpoint_url: str = ""
+
     ai_provider: str = ""
     ai_api_key: str = ""
     ai_monthly_budget_usd: float = 0.0
 
     cors_origins: str = "*" if IS_VERCEL else "http://localhost:5173,http://127.0.0.1:5173"
+
+    @property
+    def r2_enabled(self) -> bool:
+        return bool(
+            self.r2_account_id
+            and self.r2_access_key_id
+            and self.r2_secret_access_key
+            and self.r2_bucket_name
+        )
+
+    @property
+    def resolved_r2_endpoint(self) -> str:
+        if self.r2_endpoint_url:
+            return self.r2_endpoint_url
+        if self.r2_account_id:
+            return f"https://{self.r2_account_id}.r2.cloudflarestorage.com"
+        return ""
 
     @field_validator("database_url", mode="before")
     @classmethod

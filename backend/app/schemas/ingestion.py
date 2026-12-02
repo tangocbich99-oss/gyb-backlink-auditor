@@ -60,3 +60,16 @@ class ChunkIngestIn(BaseModel):
     csv_chunk_text: str
     is_final_chunk: bool = True
     import_id: Optional[str] = None
+
+
+class R2PresignIn(BaseModel):
+    project_id: str
+    source_type: str
+    filename: str
+    content_type: str = "text/csv"
+
+
+class R2PresignOut(BaseModel):
+    import_id: str
+    object_key: str
+    upload_url: str

@@ -43,6 +43,7 @@ def health_check() -> HealthOut:
         database_ok=check_database_health(),
         configs_loaded=len(configs),
         production_rules_enabled=any_prod,
+        r2_enabled=settings.r2_enabled,
     )
 
 
